@@ -28,8 +28,8 @@ jobs:
       - id: changesets
         uses: changesets/action@v2
         with:
-          version: yarn changeset:version
-          publish: yarn changeset:publish
+          version-script: yarn changeset:version
+          publish-script: yarn changeset:publish
 
   publish-maven:
     name: Publish to Maven Central
