@@ -222,51 +222,6 @@ All failures (malformed percent-encoding, path/template mismatch, unknown keys i
 
 Requires JDK 17+ for compilation (a `mise.toml` pins Temurin 21 for the Gradle daemon).
 
-## Releasing
+## LICENSE
 
-One-time setup:
-
-1. Sign in to the [Central Portal](https://central.sonatype.com) with GitHub — the `io.github.cometkim` namespace is verified automatically.
-2. Generate a portal publishing token (Account → Generate User Token).
-3. Have a dedicated release-signing GPG key — using a separate key keeps unrelated identities off public keyservers, which are append-only:
-
-   ```sh
-   gpg --quick-generate-key "Hyeseong Kim <hey@hyeseong.kim>" rsa4096 sign 16y
-   ```
-
-4. Publish the public key to a keyserver Central actually validates against (Keybase is not consulted by Central):
-
-   ```sh
-   gpg --keyserver keyserver.ubuntu.com --send-keys <fingerprint>
-   gpg --keyserver keys.openpgp.org --send-keys <fingerprint>
-   ```
-
-   For the export used in secrets/credentials: `gpg --export-secret-keys --armor <fingerprint>`.
-5. Put the credentials in `~/.gradle/gradle.properties`:
-
-```properties
-mavenCentralUsername=<portal-token-username>
-mavenCentralPassword=<portal-token-password>
-signingInMemoryKey=<armored-private-key>
-signingInMemoryKeyPassword=<key-passphrase>
-```
-
-### Automated (recommended)
-
-Releases are driven by [changesets](https://github.com/changesets/changesets). Add the four values above as repository secrets — `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_KEY_PASSWORD` — then:
-
-1. With each change, run `yarn changeset` and commit the generated file describing the change and its semver bump.
-2. Pushes to `main` keep a **Version Packages** PR up to date, aggregating pending changesets into the changelog and version bump (`package.json` and `gradle.properties` stay in sync via `yarn changeset:version`).
-3. Merging that PR tags `vX.Y.Z`, creates the GitHub release with the changelog, and publishes every module to Maven Central from a macOS host so Apple targets are included.
-
-CI (`ci.yml`) independently tests each native target on its real host OS — Linux, macOS, and Windows, where `kourl-ada`'s tests run — on every PR and push to `main`. If the Maven publish job fails, re-run just that job; the tag and GitHub release stay valid.
-
-### Manual
-
-From macOS (so Apple targets are included), with credentials in `~/.gradle/gradle.properties` and `VERSION_NAME` bumped:
-
-```sh
-./gradlew publishToMavenCentral
-```
-
-Signing activates automatically when `signingInMemoryKey` is present; local `publishToMavenLocal` needs no credentials.
+MIT
