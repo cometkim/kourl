@@ -1,0 +1,65 @@
+name: CI
+
+# Each Kotlin/Native target is tested on its real host OS. macOS could
+# cross-compile the others, but only native execution actually runs them —
+# and the Windows leg is the only place kourl-ada's tests can run at all.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux runs everything that isn't Apple- or Windows-only.
+          - os: ubuntu-latest
+            tasks: >-
+              :kourl-core:jvmTest :kourl-ktor:jvmTest :kourl-spring:test
+              :kourl-android:build
+              :kourl-core:linuxX64Test :kourl-ktor:linuxX64Test
+              :kourl-core:jsNodeTest :kourl-ktor:jsNodeTest
+              :kourl-core:wasmJsNodeTest :kourl-ktor:wasmJsNodeTest
+              :kourl-core:wasmWasiNodeTest
+          - os: macos-latest
+            tasks: >-
+              :kourl-core:macosArm64Test :kourl-ktor:macosArm64Test
+          - os: windows-latest
+            tasks: >-
+              :kourl-core:mingwX64Test :kourl-ktor:mingwX64Test
+              :kourl-ada:mingwX64Test
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      - name: Run tests
+        run: ./gradlew ${{ matrix.tasks }}

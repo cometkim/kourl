@@ -1,0 +1,14 @@
+{
+  "name": "kourl",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "changeset:version": "changeset version && node scripts/sync-gradle-version.mjs",
+    "changeset:publish": "changeset git-tag"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.0"
+  },
+  "packageManager": "yarn@4.18.0"
+}
